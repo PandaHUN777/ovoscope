@@ -470,8 +470,8 @@ def cmd_generate(args: argparse.Namespace) -> int:
     format, or with ``--format intent-cases`` to ``<out>/<lang>/
     <Intent>.intent.test`` files. Every row is marked ``source:
     generated``. Skipped templates and warnings go to stderr, and to
-    ``--report`` as JSON. Exit 0 when rows were written, 2 when none were
-    (no ``.intent`` templates for the languages, or every one skipped),
+    ``--report`` as JSON. Exit 0 when rows were written, 2 if the row cap
+    is below 1 or no rows were generated,
     3 when an output file exists and ``--force`` was not given.
     """
     from pathlib import Path
@@ -479,6 +479,9 @@ def cmd_generate(args: argparse.Namespace) -> int:
     from ovoscope.generate import (EXIT_EXISTS, EXIT_NOTHING_GENERATED,
                                    generate_rows, write_golden_rows,
                                    write_intent_cases)
+
+    if args.max_per_intent < 1:
+        _die("--max-per-intent must be at least 1", 2)
 
     langs = [l for part in (args.lang or []) for l in part.split(",") if l]
     slot_values: dict = {}
@@ -623,7 +626,7 @@ def _build_parser() -> argparse.ArgumentParser:
                        help="golden: golden_utterances*.jsonl rows (default). "
                             "intent-cases: <out>/<lang>/<Intent>.intent.test")
     p_gen.add_argument("--max-per-intent", type=int, default=10,
-                       help="most rows per intent and language; templates "
+                       help="most rows per intent and language (at least 1); templates "
                             "take turns (default: 10)")
     p_gen.add_argument("--slot", action="append", default=None,
                        metavar="NAME=VALUE",

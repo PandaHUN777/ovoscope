@@ -331,7 +331,7 @@ ovoscope generate --skill my-skill.openvoiceos --format intent-cases \
 | `--lang` | all | Language to draft for; repeat or comma-separate. |
 | `--out` | stdout | The `.jsonl` file, or the cases directory for `--format intent-cases`. |
 | `--format` | `golden` | `golden`: `golden_utterances*.jsonl` rows. `intent-cases`: `<out>/<lang>/<Intent>.intent.test` files. |
-| `--max-per-intent` | `10` | Most rows per intent and language. |
+| `--max-per-intent` | `10` | Most rows per intent and language. Must be at least 1. |
 | `--slot` | None | `NAME=VALUE` for a slot with no `.entity` file; repeatable. |
 | `--report` | None | JSON file with rows per intent, skipped templates and warnings. |
 | `--force` | off | Overwrite existing output files. |
@@ -377,9 +377,9 @@ golden rows. Keep the two apart in reports.
 `--format intent-cases` never overwrites an existing case file without
 `--force`, since it may hold hand-written cases.
 
-Exit codes: 0 rows written; 2 no rows (no `.intent` templates for the
-languages, or every one skipped); 3 an output file exists and `--force` was
-not given.
+Exit codes: 0 rows written; 2 the row cap is below 1, or no rows were
+generated (no `.intent` templates for the languages, or every one skipped);
+3 an output file exists and `--force` was not given.
 
 ---
 

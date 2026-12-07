@@ -302,6 +302,27 @@ class TestCli:
         assert load_golden_rows(out)[0].utterance == "search for the moon"
         assert json.loads(report.read_text())["rows"] == 1
 
+    @pytest.mark.parametrize("cap", ["0", "-1"])
+    def test_rejects_nonpositive_cap_without_writing(self, tmp_path, capsys, cap):
+        _skill(tmp_path, {"greet.intent": "hello\n"})
+        out, report = tmp_path / "rows.jsonl", tmp_path / "report.json"
+        with pytest.raises(SystemExit) as exc:
+            self._run("--skill", SKILL_ID, "--checkout", str(tmp_path),
+                      "--max-per-intent", cap, "--out", str(out),
+                      "--report", str(report))
+        assert exc.value.code == 2
+        captured = capsys.readouterr()
+        assert "--max-per-intent" in captured.err
+        assert "at least 1" in captured.err
+        assert captured.out == ""
+        assert not out.exists() and not report.exists()
+
+    def test_cap_of_one_writes_one_row(self, tmp_path, capsys):
+        _skill(tmp_path, {"greet.intent": "hello\nhi\n"})
+        assert self._run("--skill", SKILL_ID, "--checkout", str(tmp_path),
+                         "--max-per-intent", "1") == 0
+        assert len(capsys.readouterr().out.splitlines()) == 1
+
     def test_existing_out_needs_force(self, tmp_path):
         _skill(tmp_path, {"greet.intent": "hello\n"})
         out = tmp_path / "rows.jsonl"
